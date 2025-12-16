@@ -1,0 +1,58 @@
+
+<div *ngIf="message" [ngClass]="{'message': true, 'message-success': message.type === 'success', 'message-error': message.type === 'error'}">
+  {{ message.text }}
+</div>
+
+<form [formGroup]="form" (ngSubmit)="submit()">
+  <label>
+    Usuario:
+    <input formControlName="user" [disabled]="isSubmitting" />
+  </label>
+
+  <label>
+    IP:
+    <input formControlName="ip" [disabled]="isSubmitting" />
+  </label>
+
+  <label>
+    Resultado:
+    <select formControlName="result" [disabled]="isSubmitting">
+      <option value="exitoso">Exitoso</option>
+      <option value="fallido">Fallido</option>
+    </select>
+  </label>
+
+  <button type="submit" [disabled]="form.invalid || isSubmitting">
+    <span *ngIf="!isSubmitting">Registrar Intento</span>
+    <span *ngIf="isSubmitting">Enviando...</span>
+  </button>
+</form>
+
+<div *ngIf="isLoading" class="loading">Cargando intentos...</div>
+
+<div class="table-responsive" *ngIf="!isLoading">
+  <table>
+    <tr>
+      <th>Usuario</th>
+      <th>IP</th>
+      <th>Resultado</th>
+      <th>Fecha</th>
+      <th>Sospechoso</th>
+    </tr>
+    <tr *ngFor="let attempt of attempts" [ngClass]="{'suspicious': attempt.suspicious}">
+      <td>{{ attempt.user }}</td>
+      <td>{{ attempt.ip }}</td>
+      <td>
+        <span [ngClass]="{'badge-normal': attempt.result==='exitoso', 'badge-sospechoso': attempt.result==='fallido'}">
+          {{ attempt.result === 'exitoso' ? 'Exitoso' : 'Fallido' }}
+        </span>
+      </td>
+      <td>{{ attempt.timestamp | date:'short' }}</td>
+      <td>
+        <span *ngIf="attempt.suspicious" class="badge-sospechoso">Sospechoso</span>
+        <span *ngIf="!attempt.suspicious" class="badge-normal">Normal</span>
+      </td>
+    </tr>
+  </table>
+</div>
+
